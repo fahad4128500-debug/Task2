@@ -1,5 +1,5 @@
 
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
 from fractions import Fraction
 
 PAISA = Decimal("0.01")
@@ -46,27 +46,40 @@ def split_by_fractions(total, fractions):
     return shares
 
 
-bill = input("Bill amount (Rs): ")
-tip_percent = input("Tip percent (e.g. 10): ")
-people = int(input("Number of friends: "))
+try:
+    bill = Decimal(input("Bill amount (Rs): "))
+    tip_percent = Decimal(input("Tip percent: "))
+    people = int(input("Number of friends: "))
 
-total = add_tip(Decimal(bill), tip_percent)
+    if not bill.is_finite() or bill < 0:
+        raise ValueError("Bill must be a valid non-negative amount")
 
-shares = split_equally(total, people)
+    if not tip_percent.is_finite() or tip_percent < 0:
+        raise ValueError("Tip must be a valid non-negative amount")
 
-print("\nTotal with tip: Rs", total)
+    if people <= 0:
+        raise ValueError("Number of friends must be greater than zero")
 
-for i, share in enumerate(shares, start=1):
-    print(f"Friend {i}: Rs {share:.2f}")
+    total = add_tip(bill, tip_percent)
 
-print("Total of all shares: Rs", sum(shares))
+    shares = split_equally(total, people)
 
-fractions = ["1/2", "1/3", "1/6"]
-uneven_shares = split_by_fractions(total, fractions)
+    print("\nTotal with tip: Rs", total)
 
-print("\nUneven Split:")
+    for i, share in enumerate(shares, start=1):
+        print(f"Friend {i}: Rs {share:.2f}")
 
-for i, share in enumerate(uneven_shares, start=1):
-    print(f"Friend {i}: Rs {share:.2f}")
+    print("Total of all shares: Rs", sum(shares))
 
-print("Total of uneven shares: Rs", sum(uneven_shares))
+    fractions = ["1/2", "1/3", "1/6"]
+    uneven_shares = split_by_fractions(total, fractions)
+
+    print("\nUneven Split:")
+
+    for i, share in enumerate(uneven_shares, start=1):
+        print(f"Friend {i}: Rs {share:.2f}")
+
+    print("Total of uneven shares: Rs", sum(uneven_shares))
+
+except (ValueError, InvalidOperation, ZeroDivisionError) as error:
+    print("Error:", error)
