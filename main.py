@@ -1,5 +1,6 @@
 
 from decimal import Decimal, ROUND_HALF_UP
+from fractions import Fraction
 
 PAISA = Decimal("0.01")
 
@@ -29,11 +30,28 @@ def split_equally(total, people):
     return shares
 
 
+def split_by_fractions(total, fractions):
+    parts = [Fraction(f) for f in fractions]
+
+    if sum(parts) != 1:
+        raise ValueError("Fractions must add up to 1")
+
+    shares = [
+        to_money(total * part.numerator / part.denominator)
+        for part in parts
+    ]
+
+    shares[-1] += total - sum(shares)
+
+    return shares
+
+
 bill = input("Bill amount (Rs): ")
 tip_percent = input("Tip percent (e.g. 10): ")
 people = int(input("Number of friends: "))
 
 total = add_tip(Decimal(bill), tip_percent)
+
 shares = split_equally(total, people)
 
 print("\nTotal with tip: Rs", total)
@@ -42,3 +60,13 @@ for i, share in enumerate(shares, start=1):
     print(f"Friend {i}: Rs {share:.2f}")
 
 print("Total of all shares: Rs", sum(shares))
+
+fractions = ["1/2", "1/3", "1/6"]
+uneven_shares = split_by_fractions(total, fractions)
+
+print("\nUneven Split:")
+
+for i, share in enumerate(uneven_shares, start=1):
+    print(f"Friend {i}: Rs {share:.2f}")
+
+print("Total of uneven shares: Rs", sum(uneven_shares))
